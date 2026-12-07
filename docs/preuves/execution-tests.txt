@@ -1,0 +1,39 @@
+
+> back-end@1.0.0 test
+> node --experimental-vm-modules ./node_modules/jest/bin/jest.js --coverage --coverageReporters=text-summary --coverageReporters=text --collectCoverageFrom=src/**/*.ts --collectCoverageFrom=!src/server.ts --collectCoverageFrom=!src/config/** --collectCoverageFrom=!src/docs/** --collectCoverageFrom=!src/models/** --json --outputFile=/tmp/jest-results.json
+
+(node:858) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=============================== Coverage summary ===============================
+Statements   : 86.23% ( 188/218 )
+Branches     : 82.85% ( 116/140 )
+Functions    : 90.32% ( 28/31 )
+Lines        : 87.14% ( 183/210 )
+================================================================================
+-----------------------|---------|----------|---------|---------|-------------------
+File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------------|---------|----------|---------|---------|-------------------
+All files              |   86.23 |    82.85 |   90.32 |   87.14 |                   
+ src                   |   79.16 |    83.33 |      60 |   79.16 |                   
+  app.ts               |   79.16 |    83.33 |      60 |   79.16 | 24,30-31,58-59    
+ src/controllers       |    82.4 |    79.74 |   93.33 |   82.35 |                   
+  authController.ts    |   88.88 |    83.87 |     100 |   90.69 | 74,123,135,146    
+  bookingController.ts |    87.5 |    81.81 |     100 |   87.17 | 25,69,88,110,118  
+  roomController.ts    |      70 |    73.07 |   83.33 |   67.56 | 37,59,75,84-97    
+ src/middlewares       |     100 |    83.33 |     100 |     100 |                   
+  authMiddleware.ts    |     100 |    83.33 |     100 |     100 | 5                 
+ src/routes            |     100 |       50 |     100 |     100 |                   
+  authRoutes.ts        |     100 |       50 |     100 |     100 | 11-12             
+  bookingRoutes.ts     |     100 |      100 |     100 |     100 |                   
+  roomRoutes.ts        |     100 |      100 |     100 |     100 |                   
+ src/utils             |   92.85 |    91.11 |     100 |    97.5 |                   
+  validation.ts        |   92.85 |    91.11 |     100 |    97.5 | 58                
+-----------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 4 passed, 4 total
+Tests:       69 passed, 69 total
+Snapshots:   0 total
+Time:        7.559 s, estimated 9 s
+Ran all test suites.
+Test results written to: ../../../../tmp/jest-results.json
