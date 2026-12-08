@@ -1,0 +1,190 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Backend : Jest (unit + intégration + sécurité + performance)
+  # Les tests utilisent des faux modèles Mongoose en mémoire — pas besoin de MongoDB.
+  # ---------------------------------------------------------------------------
+  backend-tests:
+    name: Backend (Jest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Back-end
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: Back-end/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint (si configuré)
+        run: pnpm lint || echo "pas de script lint"
+        continue-on-error: true
+
+      - name: Tests unitaires
+        run: pnpm test:unit
+
+      - name: Tests d'intégration
+        run: pnpm test:integration
+
+      - name: Tests de sécurité
+        run: pnpm test:security
+
+      - name: Tests de performance
+        run: pnpm test:perf
+
+      - name: Couverture
+        run: pnpm coverage
+
+      - name: Archiver la couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: Back-end/coverage/
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # Frontend : lint + typecheck + build
+  # ---------------------------------------------------------------------------
+  frontend-checks:
+    name: Frontend (lint, typecheck, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+  # ---------------------------------------------------------------------------
+  # Tests E2E : MongoDB en service + back-end démarré + Playwright
+  # Ne tourne que si les deux jobs précédents passent.
+  # ---------------------------------------------------------------------------
+  e2e-tests:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-checks]
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017/easybooking_e2e
+      JWT_SECRET: ci_jwt_secret_change_me
+      PORT: "3001"
+      VITE_API_URL: http://localhost:3001
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Installer les dépendances back-end
+        working-directory: Back-end
+        run: pnpm install --frozen-lockfile
+
+      - name: Installer les dépendances frontend
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Installer Chromium pour Playwright
+        working-directory: frontend
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Démarrer le back-end (seed auto au 1er run)
+        working-directory: Back-end
+        run: |
+          pnpm dev > ../backend.log 2>&1 &
+          echo "BACKEND_PID=$!" >> $GITHUB_ENV
+          for i in {1..30}; do
+            if curl -sS http://localhost:3001/api-docs > /dev/null 2>&1; then
+              echo "back-end prêt"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "back-end pas prêt — logs :"
+          cat ../backend.log
+          exit 1
+
+      - name: Lancer Playwright
+        working-directory: frontend
+        run: pnpm exec playwright test
+
+      - name: Arrêter le back-end
+        if: always()
+        run: kill $BACKEND_PID || true
+
+      - name: Archiver les logs back-end
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-log
+          path: backend.log
+          retention-days: 7
+
+      - name: Archiver le rapport Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 7
+
+      - name: Archiver les traces d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: frontend/test-results/
+          retention-days: 7

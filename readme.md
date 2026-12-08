@@ -1,5 +1,7 @@
 # EasyBooking
 
+![CI](https://github.com/Razooooo/Test_Logiciel/actions/workflows/ci.yml/badge.svg)
+
 Application web de gestion des réservations de chambres — **TypeScript, React, Node.js, Express, MongoDB**.
 
 ```
