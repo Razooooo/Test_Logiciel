@@ -100,13 +100,33 @@ export async function createBooking(
   return body.data
 }
 
-export async function getFirstRoomId(
+export async function getRoomIds(
   request: APIRequestContext,
   token: string
-): Promise<string> {
+): Promise<string[]> {
   const response = await request.get(`${API_URL}/api/rooms`, {
     headers: { Authorization: `Bearer ${token}` },
   })
   const body = await response.json()
-  return body.data[0].id
+  return body.data.map((room: { id: string }) => room.id)
+}
+
+export async function getFirstRoomId(
+  request: APIRequestContext,
+  token: string
+): Promise<string> {
+  const ids = await getRoomIds(request, token)
+  return ids[0]
+}
+
+export async function getRoomIdByIndex(
+  request: APIRequestContext,
+  token: string,
+  index: number
+): Promise<string> {
+  const ids = await getRoomIds(request, token)
+  if (!ids[index]) {
+    throw new Error(`No room at index ${index} (got ${ids.length} rooms)`)
+  }
+  return ids[index]
 }

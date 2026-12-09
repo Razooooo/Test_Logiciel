@@ -178,10 +178,11 @@ export function RoomsPage() {
           </p>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="rooms-grid">
           {rooms.map((room) => (
             <Card
               key={room.id}
+              data-testid="room-card"
               className={room.available === false ? "opacity-70" : ""}
             >
               <CardHeader>

@@ -4,7 +4,7 @@ import {
   apiLogin,
   apiRegister,
   createBooking,
-  getFirstRoomId,
+  getRoomIdByIndex,
   loginUI,
   makeUser,
   tomorrowISO,
@@ -21,7 +21,8 @@ test("E2E-10 — l'historique affiche les réservations à venir avec chambre, d
   const user = makeUser("e2e10")
   await apiRegister(request, user)
   const session = await apiLogin(request, user)
-  const roomId = await getFirstRoomId(request, session.token)
+  // Chambre dédiée à ce test (Bêta) pour éviter les collisions avec E2E-07/E2E-09.
+  const roomId = await getRoomIdByIndex(request, session.token, 1)
 
   await createBooking(request, session.token, {
     roomId,

@@ -41,7 +41,7 @@ test("E2E-09 — créneau pris par un autre user affiche un refus", async ({
 
   // La première chambre (= celle réservée) doit être marquée "Occupée"
   // et son bouton Réserver désactivé.
-  const firstCard = page.locator("main .grid > div").first()
+  const firstCard = page.getByTestId("room-card").first()
   await expect(firstCard.getByText(/occupée/i)).toBeVisible()
   await expect(firstCard.getByRole("button", { name: "Réserver" })).toBeDisabled()
 })

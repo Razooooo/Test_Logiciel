@@ -4,7 +4,7 @@ import {
   apiLogin,
   apiRegister,
   createBooking,
-  getFirstRoomId,
+  getRoomIdByIndex,
   loginUI,
   makeUser,
   tomorrowISO,
@@ -20,7 +20,8 @@ test("E2E-11 — annuler une réservation la retire des 'à venir' et libère le
   const user = makeUser("e2e11")
   await apiRegister(request, user)
   const session = await apiLogin(request, user)
-  const roomId = await getFirstRoomId(request, session.token)
+  // Chambre dédiée à ce test (Gamma) pour éviter les collisions.
+  const roomId = await getRoomIdByIndex(request, session.token, 2)
 
   await createBooking(request, session.token, {
     roomId,
@@ -53,7 +54,8 @@ test("E2E-11 — annuler une réservation la retire des 'à venir' et libère le
   await page.getByLabel("Début").selectOption("11:00")
   await page.getByLabel("Fin").selectOption("12:00")
 
-  // Toutes les chambres doivent être à nouveau réservables
-  const firstCard = page.locator("main .grid > div").first()
-  await expect(firstCard.getByText(/disponible/i)).toBeVisible()
+  // La chambre Gamma (index 2) qu'on vient de libérer doit être à nouveau disponible.
+  const gammaCard = page.getByTestId("room-card").nth(2)
+  await expect(gammaCard.getByText(/disponible/i)).toBeVisible()
+  await expect(gammaCard.getByRole("button", { name: "Réserver" })).toBeEnabled()
 })

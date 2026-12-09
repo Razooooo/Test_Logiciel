@@ -14,7 +14,7 @@ test("E2E-06 — filtres capacité + équipement mettent la liste à jour, reset
   await loginUI(page, user)
 
   // Attendre le chargement initial (6 chambres de démo)
-  const cards = page.locator("main .grid > div")
+  const cards = page.getByTestId("room-card")
   await expect(cards).toHaveCount(6, { timeout: 10_000 })
 
   // Filtrer par capacité ≥ 8
