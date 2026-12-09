@@ -128,6 +128,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+          cache-dependency-path: |
+            Back-end/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
 
       - name: Installer les dépendances back-end
         working-directory: Back-end
